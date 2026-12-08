@@ -4,6 +4,8 @@
  */
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 export const DEFAULT_AI_MODEL = "google/gemma-4-31b-it:free";
+/** Backup free models OpenRouter tries when the main one is busy (override: OPENROUTER_FALLBACK_MODELS, comma-separated). */
+export const DEFAULT_FALLBACK_MODELS = ["google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-super-vl:free"];
 
 export type AiContentPart =
   | { type: "text"; text: string }
@@ -41,9 +43,10 @@ export async function aiChatJson(
   const model = process.env["OPENROUTER_MODEL"] || DEFAULT_AI_MODEL;
   const hasPdf = Array.isArray(userContent) && userContent.some((p) => p.type === "file");
 
-  let res: Response;
-  try {
-    res = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+  const fallbacks = (process.env["OPENROUTER_FALLBACK_MODELS"] ?? DEFAULT_FALLBACK_MODELS.join(","))
+    .split(",").map((m) => m.trim()).filter((m) => m && m !== model).slice(0, 2);
+
+  const send = () => fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -52,6 +55,7 @@ export async function aiChatJson(
       },
       body: JSON.stringify({
         model,
+        ...(fallbacks.length ? { models: [model, ...fallbacks] } : {}),
         temperature: 0.2,
         messages: [
           { role: "system", content: `${system} Respond with a single valid JSON object and nothing else.` },
@@ -61,6 +65,15 @@ export async function aiChatJson(
         ...(hasPdf ? { plugins: [{ id: "file-parser", pdf: { engine: "pdf-text" } }] } : {}),
       }),
     });
+
+  let res: Response;
+  try {
+    res = await send();
+    // One short retry when every model is rate limited.
+    if (res.status === 429 || res.status === 503) {
+      await new Promise((r) => setTimeout(r, 2500));
+      res = await send();
+    }
   } catch {
     throw new Error("Could not reach the AI service. Check your connection and retry.");
   }
