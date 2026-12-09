@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { createCheckout, getBillingOverview, getPaymentStatus } from "@/lib/billing.functions";
+import { planFeatureLines } from "@/lib/plan-features";
 import { cn } from "@/lib/utils";
 import { PaymentBadge } from "@/components/payment-badge";
 
@@ -177,9 +178,7 @@ function BillingPage() {
       <h2 className="mb-3 text-lg font-semibold">Plans</h2>
       <div className="mb-8 grid gap-4 md:grid-cols-3">
         {plans.filter((p) => p.purchasable).map((p) => {
-          const l = (p.limits ?? {}) as Record<string, number | string | boolean | null>;
           const isCurrent = sub?.active && sub.plan_id === p.id && sub.status !== "trial";
-          const fmt = (v: unknown) => (v === null || v === undefined ? "Unlimited" : String(v));
           return (
             <Card key={p.id} className={cn(isCurrent && "border-primary")}>
               <CardHeader>
@@ -191,18 +190,7 @@ function BillingPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <ul className="space-y-1 text-sm">
-                  {[
-                    `${fmt(l["homework"])} AI homework requests`,
-                    `${fmt(l["image_questions"])} image questions`,
-                    `${fmt(l["pdfs"])} PDFs · ${fmt(l["file_mb"])}MB/file`,
-                    l["pdf_summarizer"] ? `${fmt(l["pdf_summaries"])} PDF summaries · ${fmt(l["summary_file_mb"])}MB/PDF` : "No PDF Summarizer",
-                    `${fmt(l["flashcards"])} flashcards`,
-                    `${fmt(l["quizzes"])} quizzes · ${fmt(l["quiz_questions"])} questions each`,
-                    `${fmt(l["ai_plans"])} AI plans · ${fmt(l["reschedules"])} reschedules`,
-                    `${fmt(l["tasks"])} tasks · ${fmt(l["subjects"])} subjects · ${fmt(l["exams"])} exams`,
-                    `${fmt(l["pdf_exports"])} PDF exports · ${fmt(l["ai_insights"])} AI insights`,
-                    `${l["history_days"] ? `${l["history_days"]}-day` : "Unlimited"} history · ${l["analytics"]} analytics`,
-                  ].map((t) => (
+                  {planFeatureLines(p.limits).map((t) => (
                     <li key={t} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{t}</li>
                   ))}
                 </ul>

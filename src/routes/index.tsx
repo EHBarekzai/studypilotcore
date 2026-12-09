@@ -2,8 +2,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight, ArrowRight, CalendarDays, ListChecks, TrendingUp } from "lucide-react";
 
 import studyDesk from "@/assets/study-desk.jpg";
-import { Brand } from "@/components/brand";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { DemoWeek } from "@/components/demo-week";
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -28,29 +28,23 @@ const FEATURES = [
 ];
 
 function Landing() {
-  const { user, loading } = useAuth();
+  const { user: authUser, loading } = useAuth();
+  const user = loading ? null : authUser;
   return (
     <div className="min-h-screen bg-background">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-10">
-        <Link to="/" aria-label="StudyPilot home"><Brand /></Link>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Button asChild variant="ghost" className="px-2 sm:px-4">
-            <Link to={!loading && user ? "/dashboard" : "/auth"}>{!loading && user ? "Open workspace" : "Sign in"}<ArrowUpRight /></Link>
-          </Button>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="landing-cover relative isolate flex items-center overflow-hidden border-y bg-cover-surface">
         <img src={studyDesk} width={1920} height={1024} alt="An open study notebook, pencil and laptop on a sunlit desk" fetchPriority="high" className="landing-cover-image absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-10 sm:py-16">
           <div className="landing-cover-content max-w-lg px-4 py-7 text-cover-foreground sm:px-0 sm:py-0">
             <p className="mb-7 flex items-center gap-3 text-xs font-medium uppercase tracking-widest"><span className="h-px w-7 bg-cover-foreground" /> A personal study workspace</p>
-            <h1 className="text-5xl font-medium leading-none sm:text-6xl">StudyPilot<span className="mt-3 block font-editorial text-4xl font-normal italic sm:text-5xl">Room to focus.</span></h1>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-cover-muted">Less time figuring out what to study.<br className="hidden sm:block" /> More time actually making progress.</p>
+            <h1 className="text-4xl font-medium leading-tight sm:text-5xl">Your AI study planner that plans around your exams.</h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-cover-muted">Add your subjects, assignments and exam dates. StudyPilot builds a daily and weekly schedule of study sessions, then helps you stick to it.</p>
+            <p className="mt-4 font-editorial text-2xl italic">Room to focus.</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg"><Link to={user ? "/dashboard" : "/auth"}>{user ? "Go to dashboard" : "Start your study plan"}<ArrowRight /></Link></Button>
-              <span className="text-xs text-cover-muted">One day at a time.</span>
+              <Button asChild size="lg">{user ? <Link to="/dashboard">Go to dashboard<ArrowRight /></Link> : <Link to="/auth" search={{ mode: "signup" }}>Start your free trial<ArrowRight /></Link>}</Button>
+              <Link to="/pricing" className="text-sm underline underline-offset-4">See pricing</Link>
             </div>
           </div>
         </div>
@@ -71,8 +65,21 @@ function Landing() {
           ))}
         </div>
       </section>
+      <DemoWeek />
+      <section className="border-t">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-10 sm:px-10">
+          <div>
+            <h2 className="font-editorial text-3xl">Start with a 7-day free trial.</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Starter from $4.99/month after that. No payment details needed to start.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild><Link to="/auth" search={{ mode: "signup" }}>Start your free trial<ArrowRight /></Link></Button>
+            <Button asChild variant="outline"><Link to="/pricing">Compare plans</Link></Button>
+          </div>
+        </div>
+      </section>
       <footer className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-muted-foreground sm:px-10"><span>StudyPilot</span><span>Study calmly. Finish confidently.</span><Button asChild variant="link" size="sm"><Link to={user ? "/dashboard" : "/auth"}>Your workspace<ArrowUpRight /></Link></Button></div>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-muted-foreground sm:px-10"><span>StudyPilot</span><Link to="/pricing" className="hover:text-foreground">Pricing</Link><span>Study calmly. Finish confidently.</span><Button asChild variant="link" size="sm">{user ? <Link to="/dashboard">Your workspace<ArrowUpRight /></Link> : <Link to="/auth" search={{ mode: "signup" }}>Your workspace<ArrowUpRight /></Link>}</Button></div>
       </footer>
     </div>
   );

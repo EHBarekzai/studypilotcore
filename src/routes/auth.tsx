@@ -27,12 +27,15 @@ export const Route = createFileRoute("/auth")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup" } =>
+    search["mode"] === "signup" ? { mode: "signup" } : {},
   component: AuthPage,
 });
 
 function AuthPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const { mode } = Route.useSearch();
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard", replace: true });
@@ -55,7 +58,7 @@ function AuthPage() {
             Your subjects, tasks and exams — one calm plan.
           </p>
 
-          <Tabs defaultValue="signin" className="mt-6">
+          <Tabs key={mode ?? "signin"} defaultValue={mode ?? "signin"} className="mt-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
               <TabsTrigger value="signup">Create account</TabsTrigger>
