@@ -70,7 +70,7 @@ function Landing() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-10 sm:px-10">
           <div>
             <h2 className="font-editorial text-3xl">Start with a 7-day free trial.</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Starter from $4.99/month after that. No payment details needed to start.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Starter from $5.99/month after that. No payment details needed to start.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button asChild><Link to="/auth" search={{ mode: "signup" }}>Start your free trial<ArrowRight /></Link></Button>

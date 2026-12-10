@@ -109,12 +109,15 @@ export const createCheckout = createServerFn({ method: "POST" })
     // TEST mode only for now: live keys and mainnet payments are never used.
     const mode = "test" as const;
 
-    // Reuse a still-open checkout for the same plan to avoid duplicate orders.
+    const amount = (plan.price_cents / 100).toFixed(2);
+    // Reuse only checkouts at the current trusted price; preserve older orders unchanged.
     const { data: open } = await supabaseAdmin
       .from("payments")
       .select("order_id, checkout_url, created_at")
       .eq("user_id", context.userId)
       .eq("plan_id", plan.id)
+      .eq("fiat_amount", Number(amount))
+      .eq("fiat_currency", plan.currency)
       .eq("status", "pending")
       .eq("environment", mode)
       .gte("created_at", new Date(Date.now() - 20 * 60_000).toISOString())
@@ -124,7 +127,6 @@ export const createCheckout = createServerFn({ method: "POST" })
     if (open?.checkout_url) return { checkoutUrl: open.checkout_url, orderId: open.order_id };
 
     const orderId = `SP-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-    const amount = (plan.price_cents / 100).toFixed(2);
     const email = (context.claims as { email?: string }).email ?? null;
     const { data: row, error } = await supabaseAdmin
       .from("payments")
