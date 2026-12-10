@@ -8,4 +8,4 @@
 - [x] Update only the three paid plan prices in the trusted configuration.
 - [x] Update landing-page price and prevent reuse of old-price checkout links without changing old orders.
 - [x] Test new checkout amounts, server-side verification, and preservation of existing records and plan settings.
-- [ ] Verify public displayed prices and complete the independent code review.
+- [x] Verify public displayed prices and complete the independent code review; record the verified price update in a reproducible migration.
